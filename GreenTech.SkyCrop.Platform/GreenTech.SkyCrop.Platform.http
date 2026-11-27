@@ -31,3 +31,32 @@ Content-Type: application/json
 # Replace 1 with the ID returned by POST.
 GET {{GreenTech.SkyCrop.Platform_HostAddress}}/api/v1/plots/1
 Accept: application/json
+
+###
+
+POST {{GreenTech.SkyCrop.Platform_HostAddress}}/api/v1/authentication/sign-up
+Content-Type: application/json
+
+{
+  "name": "Ana Perez",
+  "email": "ana.perez@greentech.pe",
+  "password": "Password123!"
+}
+
+###
+
+POST {{GreenTech.SkyCrop.Platform_HostAddress}}/api/v1/authentication/sign-in
+Content-Type: application/json
+
+{
+  "email": "ana.perez@greentech.pe",
+  "password": "Password123!"
+}
+
+###
+
+# Replace <jwt-token> with the token returned by sign-in or sign-up.
+GET {{GreenTech.SkyCrop.Platform_HostAddress}}/api/v1/users/me
+Accept: application/json
+Authorization: Bearer <jwt-token>
+

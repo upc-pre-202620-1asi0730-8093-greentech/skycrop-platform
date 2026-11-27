@@ -18,6 +18,7 @@ Developed by GreenTech using ASP.NET Core, Entity Framework Core and MySQL.
 
 | Context | Responsibility |
 | --- | --- |
+| IAM | User registration, JWT authentication and user queries. |
 | Plots | Agricultural plot registration and queries. |
 | Crops | Crop registration and queries. |
 | Drones | Drone registration, flight routes, flights and aerial image queries. |
@@ -46,6 +47,7 @@ skycrop-platform/
 │   ├── Crops/
 │   ├── Diagnoses/
 │   ├── Drones/
+│   ├── IAM/
 │   ├── Plots/
 │   ├── Reports/
 │   ├── Shared/
@@ -138,6 +140,8 @@ All business endpoints use the `/api/v1` prefix.
 
 | Resource | Base route | Available operations |
 | --- | --- | --- |
+| Authentication | `/api/v1/authentication` | Sign up and sign in (JWT Bearer). |
+| Users | `/api/v1/users` | List, retrieve and inspect current authenticated user. |
 | Plots | `/api/v1/plots` | List, retrieve and create. |
 | Crops | `/api/v1/crops` | List, retrieve and create. |
 | Drones | `/api/v1/drones` | List, retrieve and create. |

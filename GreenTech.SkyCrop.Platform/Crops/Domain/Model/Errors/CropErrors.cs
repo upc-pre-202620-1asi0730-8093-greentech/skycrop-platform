@@ -11,4 +11,6 @@ public class CropErrors
     public static readonly Error InvalidCropData = Error.Validation("Crops.InvalidCropData", "The crop data provided was not valid.");
     
     public static readonly Error CropCreationFailed = Error.Failure("Crops.CropCreationFailed", "An error occurred while creating the crop.");
+    
+    public static readonly Error InvalidCropOperation = Error.Failure("Crops.InvalidCropOperation", "An unexpected error occurred while creating the crop.");
 }

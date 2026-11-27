@@ -13,6 +13,7 @@ using GreenTech.SkyCrop.Platform.Shared.Infrastructure.Pipeline.Middleware.Compo
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
 using GreenTech.SkyCrop.Platform.Crops.Infrastructure.Configuration;
+using GreenTech.SkyCrop.Platform.IAM.Infrastructure.Configuration;
 using GreenTech.SkyCrop.Platform.Reports.Application.CommandServices;
 using GreenTech.SkyCrop.Platform.Reports.Application.Internal.CommandServices;
 using GreenTech.SkyCrop.Platform.Reports.Application.Internal.QueryServices;
@@ -102,6 +103,9 @@ builder.Services.AddDiagnosesContext();
 // Crops Bounded Context
 builder.Services.AddCropsContext();
 
+// IAM Bounded Context
+builder.Services.AddIamContext(builder.Configuration);
+
 // Mediator Configuration
 builder.Services.AddScoped(typeof(ICommandPipelineBehavior<>), typeof(LoggingCommandBehavior<>));
 builder.Services.AddScoped(typeof(ICommandPipelineBehavior<>), typeof(ExceptionHandlingCommandBehavior<>));
@@ -147,6 +151,9 @@ app.MapGet("/", () => Results.Redirect("/scalar"))
 app.UseCors("AllowAllPolicy");
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

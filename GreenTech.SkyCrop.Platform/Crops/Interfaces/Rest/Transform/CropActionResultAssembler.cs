@@ -26,7 +26,7 @@ public static class CropActionResultAssembler
         };
     }
 
-    public static IActionResult ToActionResultFromCreateCropResult(
+    public static IActionResult ToActionResultFromCropResult(
         ControllerBase controller,
         Result<Crop> result,
         IStringLocalizer<ErrorMessages> errorLocalizer,

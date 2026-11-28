@@ -36,6 +36,7 @@ public class CropCommandService(
             {
                 return  Result<Crop>.Failure(CropErrors.InvalidCropData);
             }
+            crop.Update(command);
             cropRepository.Update(crop);
             await unitOfWork.CompleteAsync(cancellationToken);
             return Result<Crop>.Success(crop);

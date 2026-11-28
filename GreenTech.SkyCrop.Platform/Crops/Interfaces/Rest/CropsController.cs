@@ -23,12 +23,11 @@ public class CropsController(
     ProblemDetailsFactory problemDetailsFactory
     ) : ControllerBase
 {
-    [HttpGet("{CropId:int}")]
+    [HttpGet("{cropId:int}")]
     [EndpointSummary("Get Crop by Id")]
     [EndpointDescription("Get a crop by its unique identifier.")]
     [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-
     public async Task<IActionResult> GetCropById(int cropId,
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
         CancellationToken cancellationToken)
@@ -50,15 +49,14 @@ public class CropsController(
     [EndpointDescription("Create a new crop.")]
     [ProducesResponseType(typeof(CropResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-
     public async Task<IActionResult> CreateCrop(CreateCropResource resource,
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage, 
         CancellationToken cancellationToken)
     {
-        var createCropCommand = CreateCropCommandFromResourceAssembler.ToCommandFromResource(resource);
+        var createCropCommand = CropCommandFromResourceAssembler.ToCommandFromResource(resource);
         var result = await cropCommandService.Handle(createCropCommand, cancellationToken);
 
-        return CropActionResultAssembler.ToActionResultFromCreateCropResult(
+        return CropActionResultAssembler.ToActionResultFromCropResult(
             this,
             result,
             errorLocalizer,
@@ -80,5 +78,42 @@ public class CropsController(
         var crops = await cropQueryService.Handle(getAllCropsQuery, cancellationToken);
         var cropsResources = crops.Select(CropResourceFromEntityAssembler.ToResourceFromEntity);
         return Ok(cropsResources);
+    }
+
+    [HttpPut("{cropId:int}")]
+    [EndpointSummary("Update Crop")]
+    [EndpointDescription("Update an existing crop.")]
+    [ProducesResponseType(typeof(UpdateCropResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCrop(int cropId, UpdateCropResource resource,
+        [FromHeader(Name = "Accept-Language")] string? acceptLanguage, CancellationToken cancellationToken)
+    {
+        var updateCropCommand = CropCommandFromResourceAssembler.ToCommandFromResource(cropId, resource);
+        var result = await cropCommandService.Handle(updateCropCommand, cancellationToken);
+
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            updatedCrop => Ok(CropResourceFromEntityAssembler.ToResourceFromEntity(updatedCrop)));
+    }
+
+    [HttpDelete("{cropId:int}")]
+    [EndpointSummary("Delete Crop")]
+    [EndpointDescription("Delete a crop.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteCrop(int cropId, CancellationToken cancellationToken)
+    {
+        var deleteCropCommand = new DeleteCropCommand(cropId);
+        var result = await cropCommandService.Handle(deleteCropCommand, cancellationToken);
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            _ => NoContent());
     }
 }

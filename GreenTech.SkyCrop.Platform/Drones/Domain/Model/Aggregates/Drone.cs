@@ -44,6 +44,24 @@ public sealed class Drone : AggregateRoot, IAuditableEntity
         Touch();
     }
 
+    /// <summary>A started flight puts the drone on a mission.</summary>
+    public void StartMission()
+    {
+        if (Status != EDroneStatus.AVAILABLE)
+            throw new DroneStateException("Only an AVAILABLE drone can start a mission.");
+        Status = EDroneStatus.ON_MISSION;
+        Touch();
+    }
+
+    /// <summary>A completed flight returns the drone to AVAILABLE.</summary>
+    public void CompleteMission()
+    {
+        if (Status != EDroneStatus.ON_MISSION)
+            throw new DroneStateException("Only a drone ON_MISSION can complete a mission.");
+        Status = EDroneStatus.AVAILABLE;
+        Touch();
+    }
+
     /// <summary>Changes the concurrency token when a flight reserves this drone.</summary>
     public void Touch() => Version = Guid.NewGuid();
 

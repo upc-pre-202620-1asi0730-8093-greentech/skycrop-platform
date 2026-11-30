@@ -5,11 +5,16 @@
 /// </summary>
 public record PersonName
 {
+    public const int MaxLength = 150;
+
     public string Name { get; }
     
     public PersonName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        Name = name;
+        var text = name.Trim();
+        if (text.Length > MaxLength)
+            throw new ArgumentException($"Use at most {MaxLength} characters.", nameof(name));
+        Name = text;
     }
 };

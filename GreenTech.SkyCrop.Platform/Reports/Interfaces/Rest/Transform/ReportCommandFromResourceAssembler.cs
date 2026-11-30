@@ -4,9 +4,9 @@ using GreenTech.SkyCrop.Platform.Reports.Interfaces.Rest.Resources;
 namespace GreenTech.SkyCrop.Platform.Reports.Interfaces.Rest.Transform;
 
 /// <summary>
-/// Assembler responsible for transforming a CreateReportResource into a CreateReportCommand
+/// Assembler responsible for transforming report resources into report commands
 /// </summary>
-public static class CreateReportCommandFromResourceAssembler
+public static class ReportCommandFromResourceAssembler
 {
 
     public static CreateReportCommand ToCommandFromResource(CreateReportResource resource)
@@ -43,5 +43,11 @@ public static class CreateReportCommandFromResourceAssembler
             ndviEvolution,
             performance
         );
+    }
+
+    public static UpdateReportCommand ToCommandFromResource(int reportId, UpdateReportResource resource)
+    {
+        ArgumentNullException.ThrowIfNull(resource);
+        return new UpdateReportCommand(reportId, resource.Title, resource.Owner);
     }
 }

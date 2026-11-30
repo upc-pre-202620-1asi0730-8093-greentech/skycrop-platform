@@ -9,4 +9,6 @@ public interface ICropRepository : IBaseRepository<Crop>
     Task<Crop?> FindCropByIdAsync(CropId id, CancellationToken cancellationToken);
     
     Task<Crop?> FindCropByIdAsNoTrackingAsync(CropId cropId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Crop>> ListByPlotIdAsNoTrackingAsync(int plotId, CancellationToken cancellationToken);
 }

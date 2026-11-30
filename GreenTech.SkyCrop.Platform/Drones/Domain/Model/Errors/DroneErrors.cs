@@ -10,4 +10,5 @@ public static class DroneErrors
     public static readonly Error ConcurrentUpdate = Error.Conflict("Drones.ConcurrentUpdate", "The resource changed concurrently. Reload it before retrying.");
     public static Error InvalidData(string message) => Error.Validation("Drones.InvalidData", message);
     public static Error InvalidOperation(string message) => Error.Conflict("Drones.InvalidOperation", message);
+    public static readonly Error InUse = Error.Conflict("Drones.InUse", "The resource is referenced by other records and cannot be deleted.");
 }

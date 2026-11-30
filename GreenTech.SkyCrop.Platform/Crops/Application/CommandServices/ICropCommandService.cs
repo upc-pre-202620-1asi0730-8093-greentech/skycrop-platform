@@ -8,5 +8,6 @@ public interface ICropCommandService
 {
     Task <Result<Crop>> Handle(CreateCropCommand command, CancellationToken cancellationToken);
     Task <Result<Crop>> Handle(UpdateCropCommand command, CancellationToken cancellationToken);
+    Task <Result<Crop>> Handle(ChangeCropProgressCommand command, CancellationToken cancellationToken);
     Task <Result<Crop>> Handle(DeleteCropCommand command, CancellationToken cancellationToken);
 }

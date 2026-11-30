@@ -1,4 +1,5 @@
 using GreenTech.SkyCrop.Platform.Crops.Domain.Model.Commands;
+using GreenTech.SkyCrop.Platform.Crops.Domain.Model.Errors;
 using GreenTech.SkyCrop.Platform.Crops.Domain.Model.ValueObjects;
 using GreenTech.SkyCrop.Platform.Shared.Domain.Model.Aggregates;
 
@@ -37,6 +38,8 @@ public partial class Crop : AggregateRoot
         ValidateHumidityRange(command.IdealHumidityMin, command.IdealHumidityMax);
         IdealHumidityMin = command.IdealHumidityMin;
         IdealHumidityMax = command.IdealHumidityMax;
+
+        PlotId = ValidatePlotId(command.PlotId);
     }
 
     public CropId Id { get; private set; }
@@ -54,6 +57,9 @@ public partial class Crop : AggregateRoot
     public string GrowthStage { get; private set; } = null!;
     public decimal IdealHumidityMin { get; private set; }
     public decimal IdealHumidityMax { get; private set; }
+
+    // Logical reference to a plot of the Plots context (no foreign key). Optional.
+    public int? PlotId { get; private set; }
 
     // Partial update: null means "keep the current value". PlantingDate is not editable.
     public void Update(UpdateCropCommand command)
@@ -73,6 +79,7 @@ public partial class Crop : AggregateRoot
         var area = command.PlantedAreaHectares ?? PlantedAreaHectares;
         var humidityMin = command.IdealHumidityMin ?? IdealHumidityMin;
         var humidityMax = command.IdealHumidityMax ?? IdealHumidityMax;
+        var plotId = command.PlotId is null ? PlotId : ValidatePlotId(command.PlotId);
 
         // Validate the combined state, so min/max are checked against stored values too.
         ValidatePlantedArea(area);
@@ -92,6 +99,41 @@ public partial class Crop : AggregateRoot
         PlantedAreaHectares = area;
         IdealHumidityMin = humidityMin;
         IdealHumidityMax = humidityMax;
+        PlotId = plotId;
+    }
+
+    // Moves the crop through its life cycle. The status can only advance:
+    // Active -> In_Progress -> Completed. Repeating the current status is accepted.
+    public void ChangeProgress(ChangeCropProgressCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        // Validate everything first so the aggregate is never left half-updated.
+        var growthStage = TextOrCurrent(command.GrowthStage, GrowthStage, nameof(command.GrowthStage), TextLength);
+        var status = command.Status is null ? Status : ParseStatus(command.Status);
+        if (status < Status)
+            throw new CropStateException($"A crop cannot move back from {Status} to {status}.");
+
+        GrowthStage = growthStage;
+        Status = status;
+    }
+
+    private static CropStatus ParseStatus(string value)
+    {
+        // Compare by name so numeric strings such as "5" are not accepted by Enum.Parse.
+        var name = Enum.GetNames<CropStatus>().FirstOrDefault(candidate =>
+            string.Equals(candidate, value.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (name is null)
+            throw new ArgumentException(
+                $"Status must be one of: {string.Join(", ", Enum.GetNames<CropStatus>())}.", nameof(value));
+        return Enum.Parse<CropStatus>(name);
+    }
+
+    private static int? ValidatePlotId(int? plotId)
+    {
+        if (plotId is <= 0)
+            throw new ArgumentException("A positive plot identifier is required.", nameof(plotId));
+        return plotId;
     }
 
     private static string RequiredText(string? value, string field, int maxLength)

@@ -46,9 +46,10 @@ public class CropsController(
 
     [HttpPost]
     [EndpointSummary("Create Crop")]
-    [EndpointDescription("Create a new crop.")]
+    [EndpointDescription("Create a new crop, optionally assigned to a plot.")]
     [ProducesResponseType(typeof(CropResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CreateCrop(CreateCropResource resource,
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage, 
         CancellationToken cancellationToken)
@@ -68,13 +69,21 @@ public class CropsController(
 
     [HttpGet]
     [EndpointSummary("Get all Crops")]
-    [EndpointDescription("Get all crops.")]
+    [EndpointDescription("Get all crops, optionally filtered by plot (?plotId=).")]
     [ProducesResponseType(typeof(IEnumerable<CropResource>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAllCrops(
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromQuery] int? plotId = null)
     {
-        var getAllCropsQuery = new GetAllCropsQuery();
+        if (plotId is <= 0)
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Crops.InvalidPlotId",
+                detail: "plotId must be a positive integer.");
+
+        var getAllCropsQuery = new GetAllCropsQuery(plotId);
         var crops = await cropQueryService.Handle(getAllCropsQuery, cancellationToken);
         var cropsResources = crops.Select(CropResourceFromEntityAssembler.ToResourceFromEntity);
         return Ok(cropsResources);
@@ -82,8 +91,8 @@ public class CropsController(
 
     [HttpPut("{cropId:int}")]
     [EndpointSummary("Update Crop")]
-    [EndpointDescription("Update an existing crop.")]
-    [ProducesResponseType(typeof(UpdateCropResource), StatusCodes.Status200OK)]
+    [EndpointDescription("Update an existing crop. Supplying plotId assigns it to another plot.")]
+    [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateCrop(int cropId, UpdateCropResource resource,
@@ -98,6 +107,27 @@ public class CropsController(
             errorLocalizer,
             problemDetailsFactory,
             updatedCrop => Ok(CropResourceFromEntityAssembler.ToResourceFromEntity(updatedCrop)));
+    }
+
+    [HttpPatch("{cropId:int}")]
+    [EndpointSummary("Change Crop stage or status")]
+    [EndpointDescription("Change the growth stage and/or the status (Active, In_Progress, Completed). The status can only advance.")]
+    [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeCropProgress(int cropId, ChangeCropProgressResource resource,
+        CancellationToken cancellationToken)
+    {
+        var command = CropCommandFromResourceAssembler.ToCommandFromResource(cropId, resource);
+        var result = await cropCommandService.Handle(command, cancellationToken);
+
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            changedCrop => Ok(CropResourceFromEntityAssembler.ToResourceFromEntity(changedCrop)));
     }
 
     [HttpDelete("{cropId:int}")]

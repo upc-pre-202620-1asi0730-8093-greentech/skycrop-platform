@@ -11,4 +11,5 @@ public sealed record UpdateCropResource(
     string? ImageUrl = null,
     string? GrowthStage = null,
     decimal? IdealHumidityMin = null,
-    decimal? IdealHumidityMax = null);
+    decimal? IdealHumidityMax = null,
+    int? PlotId = null);

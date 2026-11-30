@@ -20,7 +20,8 @@ public static class CropCommandFromResourceAssembler
             resource.ImageUrl,
             resource.GrowthStage,
             resource.IdealHumidityMin,
-            resource.IdealHumidityMax
+            resource.IdealHumidityMax,
+            resource.PlotId
         );
     }
 
@@ -39,7 +40,14 @@ public static class CropCommandFromResourceAssembler
             resource.ImageUrl,
             resource.GrowthStage,
             resource.IdealHumidityMin,
-            resource.IdealHumidityMax
-            );
+            resource.IdealHumidityMax,
+            resource.PlotId
+        );
+    }
+
+    public static ChangeCropProgressCommand ToCommandFromResource(int id, ChangeCropProgressResource resource)
+    {
+        ArgumentNullException.ThrowIfNull(resource);
+        return new ChangeCropProgressCommand(id, resource.GrowthStage, resource.Status);
     }
 }

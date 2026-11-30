@@ -26,5 +26,9 @@ public sealed class DroneUnitOfWork(AppDbContext context) : IDroneUnitOfWork
                 ? DroneErrors.DuplicateSerial : DroneErrors.ActiveFlight;
             throw new DronePersistenceConflictException(error, exception);
         }
+        catch (DbUpdateException exception) when (exception.InnerException is MySqlException { Number: 1451 })
+        {
+            throw new DronePersistenceConflictException(DroneErrors.InUse, exception);
+        }
     }
 }

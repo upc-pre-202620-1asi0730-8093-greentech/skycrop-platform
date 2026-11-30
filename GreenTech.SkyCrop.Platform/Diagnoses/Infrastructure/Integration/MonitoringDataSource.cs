@@ -65,7 +65,9 @@ public sealed class MonitoringDataSource(AppDbContext context)
                 "Diagnoses.FlightNotFound",
                 "The flight was not found for this plot."));
 
-        if (flight.Status != EFlightStatus.COMPLETED && flight.Status != EFlightStatus.CANCELLED)
+        // Only a completed flight has a closed set of captures: images can no longer
+        // change once it ends, and a cancelled flight never has images.
+        if (flight.Status != EFlightStatus.COMPLETED)
             return Result<MonitoringData>.Failure(Error.Conflict(
                 "Diagnoses.FlightNotCompleted",
                 "The flight must be completed before generating a diagnosis."));

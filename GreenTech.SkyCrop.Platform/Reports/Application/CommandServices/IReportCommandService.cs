@@ -14,6 +14,14 @@ public interface IReportCommandService
     /// Handles the Create Report command
     /// </summary>
     Task<Result<Report>> Handle(CreateReportCommand command, CancellationToken cancellationToken);
-    
-    
+
+    /// <summary>
+    /// Handles the Update Report command
+    /// </summary>
+    Task<Result<Report>> Handle(UpdateReportCommand command, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Handles the Delete Report command
+    /// </summary>
+    Task<Result<Report>> Handle(DeleteReportCommand command, CancellationToken cancellationToken);
 }

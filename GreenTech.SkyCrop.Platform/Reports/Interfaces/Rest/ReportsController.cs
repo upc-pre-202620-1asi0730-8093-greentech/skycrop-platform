@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GreenTech.SkyCrop.Platform.Reports.Application.CommandServices;
 using GreenTech.SkyCrop.Platform.Reports.Application.QueryServices;
+using GreenTech.SkyCrop.Platform.Reports.Domain.Model.Commands;
 using GreenTech.SkyCrop.Platform.Reports.Domain.Model.Queries;
 using GreenTech.SkyCrop.Platform.Reports.Interfaces.Rest.Resources;
 using GreenTech.SkyCrop.Platform.Reports.Interfaces.Rest.Transform;
@@ -57,7 +58,7 @@ public sealed class ReportsController(
         CancellationToken cancellationToken
     )
     {
-        var createReportCommand = CreateReportCommandFromResourceAssembler.ToCommandFromResource(resource);
+        var createReportCommand = ReportCommandFromResourceAssembler.ToCommandFromResource(resource);
         var result = await reportCommandService.Handle(createReportCommand, cancellationToken);
 
         return ReportsActionResultAssembler.ToActionResultFromCreateReportResult(
@@ -85,5 +86,55 @@ public sealed class ReportsController(
         var reportResources = reports.Select(ReportResourceFromEntityAssembler.ToResourceFromEntity);
         return Ok(reportResources);
     }
-}
 
+    [HttpPatch("{reportId:int}")]
+    [HttpPut("{reportId:int}")]
+    [EndpointSummary("Update report metadata")]
+    [EndpointDescription(
+        "Updates the title and/or the owner of a report. The consolidated data " +
+        "(season, year, type, metrics, NDVI evolution and plot performance) is a snapshot " +
+        "of the monitoring data and cannot be modified.")]
+    [ProducesResponseType(typeof(ReportResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateReport(
+        int reportId,
+        UpdateReportResource resource,
+        [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
+        CancellationToken cancellationToken
+    )
+    {
+        var updateReportCommand = ReportCommandFromResourceAssembler.ToCommandFromResource(reportId, resource);
+        var result = await reportCommandService.Handle(updateReportCommand, cancellationToken);
+
+        return ReportsActionResultAssembler.ToActionResultFromReportResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            updatedReport => Ok(ReportResourceFromEntityAssembler.ToResourceFromEntity(updatedReport))
+        );
+    }
+
+    [HttpDelete("{reportId:int}")]
+    [EndpointSummary("Delete a report")]
+    [EndpointDescription("Deletes a report together with its NDVI evolution and plot performance.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteReport(
+        int reportId,
+        [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await reportCommandService.Handle(new DeleteReportCommand(reportId), cancellationToken);
+
+        return ReportsActionResultAssembler.ToActionResultFromReportResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            _ => NoContent()
+        );
+    }
+}

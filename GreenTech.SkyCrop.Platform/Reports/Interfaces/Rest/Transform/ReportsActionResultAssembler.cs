@@ -32,6 +32,19 @@ public static class ReportsActionResultAssembler
         ProblemDetailsFactory problemDetailsFactory,
         Func<Report, IActionResult> successAction)
     {
+        return ToActionResultFromReportResult(controller, result, errorLocalizer, problemDetailsFactory, successAction);
+    }
+
+    /// <summary>
+    /// Maps any report command result (create, update or delete) to an HTTP response
+    /// </summary>
+    public static IActionResult ToActionResultFromReportResult(
+        ControllerBase controller,
+        Result<Report> result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<Report, IActionResult> successAction)
+    {
         if (result.IsSuccess) return successAction(result.Value!);
 
         var statusCode = ToStatusCodeFromReportsError((ReportsError)result.Error!);

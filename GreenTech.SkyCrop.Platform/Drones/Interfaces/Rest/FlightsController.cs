@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using GreenTech.SkyCrop.Platform.Drones.Application.CommandServices;
 using GreenTech.SkyCrop.Platform.Drones.Application.QueryServices;
+using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Commands;
 using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Errors;
 using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Queries;
 using GreenTech.SkyCrop.Platform.Drones.Interfaces.Rest.Resources;
@@ -43,12 +44,34 @@ public sealed class FlightsController(IDroneQueryService queries, IDroneCommandS
             () => commands.Handle(DroneCommandFromResourceAssembler.ToCommandFromResource(resource), cancellationToken),
             entity => CreatedAtAction(nameof(GetById), new { id = entity.Id }, DroneResourceFromEntityAssembler.ToResourceFromEntity(entity)));
 
+    /// <summary>Changes the flight status: IN_PROGRESS (start), COMPLETED (finish) or CANCELLED.</summary>
     [HttpPatch("{id:int:min(1)}")]
     [ProducesResponseType(typeof(FlightResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> Cancel(int id, CancelFlightResource resource, CancellationToken cancellationToken) =>
+    public Task<IActionResult> ChangeStatus(int id, ChangeFlightStatusResource resource, CancellationToken cancellationToken) =>
         DronesActionResultAssembler.Handle(this,
             () => commands.Handle(DroneCommandFromResourceAssembler.ToCommandFromResource(id, resource), cancellationToken),
             entity => Ok(DroneResourceFromEntityAssembler.ToResourceFromEntity(entity)));
+
+    /// <summary>Re-plans a PLANNED flight (drone, route and plot).</summary>
+    [HttpPut("{id:int:min(1)}")]
+    [ProducesResponseType(typeof(FlightResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Replace(int id, ReplaceFlightResource resource, CancellationToken cancellationToken) =>
+        DronesActionResultAssembler.Handle(this,
+            () => commands.Handle(DroneCommandFromResourceAssembler.ToCommandFromResource(id, resource), cancellationToken),
+            entity => Ok(DroneResourceFromEntityAssembler.ToResourceFromEntity(entity)));
+
+    [HttpDelete("{id:int:min(1)}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
+        DronesActionResultAssembler.Handle(this,
+            () => commands.Handle(new DeleteFlightCommand(id), cancellationToken),
+            _ => NoContent());
 }

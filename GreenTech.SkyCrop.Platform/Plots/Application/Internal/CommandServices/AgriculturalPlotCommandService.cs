@@ -22,8 +22,43 @@ public sealed class AgriculturalPlotCommandService(IAgriculturalPlotRepository r
         {
             return Result<AgriculturalPlot>.Failure(PlotErrors.InvalidData(exception.Message));
         }
+        
 
         await repository.AddAsync(plot, cancellationToken);
+        await unitOfWork.CompleteAsync(cancellationToken);
+        return Result<AgriculturalPlot>.Success(plot);
+    }
+    public async Task<Result<AgriculturalPlot>> Handle(UpdatePlotCommand command, CancellationToken cancellationToken)
+    {
+        var plot = await repository.FindByIdAsync(command.PlotId, cancellationToken);
+        if (plot is null) return Result<AgriculturalPlot>.Failure(PlotErrors.NotFound);
+
+        if (command is
+            {
+                Name: null, PersonInCharge: null, CropType: null, SoilType: null, SowingDate: null,
+                AreaHectares: null, Location: null, Latitude: null, Longitude: null, ImageUrl: null, Status: null
+            })
+            return Result<AgriculturalPlot>.Failure(PlotErrors.InvalidData("At least one field must be supplied."));
+
+        try
+        {
+            plot.Update(command);
+        }
+        catch (ArgumentException exception)
+        {
+            return Result<AgriculturalPlot>.Failure(PlotErrors.InvalidData(exception.Message));
+        }
+
+        repository.Update(plot);
+        await unitOfWork.CompleteAsync(cancellationToken);
+        return Result<AgriculturalPlot>.Success(plot);
+    }
+    public async Task<Result<AgriculturalPlot>> Handle(DeletePlotCommand command, CancellationToken cancellationToken)
+    {
+        var plot = await repository.FindByIdAsync(command.PlotId, cancellationToken);
+        if (plot is null) return Result<AgriculturalPlot>.Failure(PlotErrors.NotFound);
+
+        repository.Remove(plot);
         await unitOfWork.CompleteAsync(cancellationToken);
         return Result<AgriculturalPlot>.Success(plot);
     }

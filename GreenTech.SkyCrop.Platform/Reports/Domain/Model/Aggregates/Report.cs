@@ -47,4 +47,20 @@ public partial class Report : AggregateRoot
         NdviEvolution = null!;
         Performance = null!;
     }
+
+    /// <summary>
+    /// Updates the presentation metadata of the report. Null means "keep the current value".
+    /// Season, year, type, metrics and series are a snapshot of the monitoring data and cannot change.
+    /// </summary>
+    public void Update(UpdateReportCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        // Validate the full proposed state before touching the aggregate.
+        var title = command.Title is null ? Title : new ReportTitle(command.Title);
+        var owner = command.Owner is null ? Owner : new PersonName(command.Owner);
+
+        Title = title;
+        Owner = owner;
+    }
 }

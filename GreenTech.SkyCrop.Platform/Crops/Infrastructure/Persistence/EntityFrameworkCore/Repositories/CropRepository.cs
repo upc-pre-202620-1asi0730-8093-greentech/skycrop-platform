@@ -21,4 +21,12 @@ public class CropRepository(AppDbContext  context) : BaseRepository<Crop>(contex
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == cropId, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Crop>> ListByPlotIdAsNoTrackingAsync(int plotId, CancellationToken cancellationToken)
+    {
+        return await Context.Set<Crop>()
+            .AsNoTracking()
+            .Where(crop => crop.PlotId == plotId)
+            .ToListAsync(cancellationToken);
+    }
 }

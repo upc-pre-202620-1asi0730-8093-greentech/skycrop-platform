@@ -5,6 +5,8 @@ using GreenTech.SkyCrop.Platform.Plots.Domain.Model.Errors;
 using GreenTech.SkyCrop.Platform.Plots.Domain.Model.Queries;
 using GreenTech.SkyCrop.Platform.Plots.Interfaces.Rest.Resources;
 using GreenTech.SkyCrop.Platform.Plots.Interfaces.Rest.Transform;
+using GreenTech.SkyCrop.Platform.Plots.Domain.Model.Commands;
+using GreenTech.SkyCrop.Platform.Shared.Domain.Model.Errors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GreenTech.SkyCrop.Platform.Plots.Interfaces.Rest;
@@ -48,4 +50,34 @@ public sealed class PlotsController(IAgriculturalPlotQueryService queries, IAgri
                 PlotResourceFromEntityAssembler.ToResourceFromEntity(plot)),
             error => Problem(statusCode: StatusCodes.Status400BadRequest, title: error.Code, detail: error.Message));
     }
+    
+    [HttpPatch("{id:int:min(1)}")]
+    [HttpPut("{id:int:min(1)}")]
+    [ProducesResponseType(typeof(AgriculturalPlotResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(int id, UpdatePlotResource resource, CancellationToken cancellationToken)
+    {
+        var command = PlotCommandFromResourceAssembler.ToCommandFromResource(id, resource);
+        var result = await commands.Handle(command, cancellationToken);
+        return result.Match<IActionResult>(
+            plot => Ok(PlotResourceFromEntityAssembler.ToResourceFromEntity(plot)),
+            error => ToProblem(error));
+    }
+
+    [HttpDelete("{id:int:min(1)}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var result = await commands.Handle(new DeletePlotCommand(id), cancellationToken);
+        return result.Match<IActionResult>(_ => NoContent(), error => ToProblem(error));
+    }
+
+    private ObjectResult ToProblem(Error error) =>
+        Problem(
+            statusCode: error.Type == EErrorType.NotFound
+                ? StatusCodes.Status404NotFound
+                : StatusCodes.Status400BadRequest,
+            title: error.Code, detail: error.Message);
 }

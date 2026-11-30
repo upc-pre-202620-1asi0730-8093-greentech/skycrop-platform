@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using GreenTech.SkyCrop.Platform.Drones.Application.CommandServices;
 using GreenTech.SkyCrop.Platform.Drones.Application.QueryServices;
+using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Commands;
 using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Errors;
 using GreenTech.SkyCrop.Platform.Drones.Domain.Model.Queries;
 using GreenTech.SkyCrop.Platform.Drones.Interfaces.Rest.Resources;
@@ -51,4 +52,23 @@ public sealed class DronesController(IDroneQueryService queries, IDroneCommandSe
         DronesActionResultAssembler.Handle(this,
             () => commands.Handle(DroneCommandFromResourceAssembler.ToCommandFromResource(id, resource), cancellationToken),
             entity => Ok(DroneResourceFromEntityAssembler.ToResourceFromEntity(entity)));
+
+    [HttpPut("{id:int:min(1)}")]
+    [ProducesResponseType(typeof(DroneResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Replace(int id, ReplaceDroneResource resource, CancellationToken cancellationToken) =>
+        DronesActionResultAssembler.Handle(this,
+            () => commands.Handle(DroneCommandFromResourceAssembler.ToCommandFromResource(id, resource), cancellationToken),
+            entity => Ok(DroneResourceFromEntityAssembler.ToResourceFromEntity(entity)));
+
+    [HttpDelete("{id:int:min(1)}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
+        DronesActionResultAssembler.Handle(this,
+            () => commands.Handle(new DeleteDroneCommand(id), cancellationToken),
+            _ => NoContent());
 }

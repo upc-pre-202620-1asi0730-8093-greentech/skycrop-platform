@@ -12,4 +12,8 @@ public sealed class FlightRepository(AppDbContext context) : BaseRepository<Flig
         Context.Set<Flight>().AnyAsync(flight => flight.ActiveDroneId == droneId, cancellationToken);
     public Task<bool> HasActiveFlightForRouteAsync(int routeId, CancellationToken cancellationToken = default) =>
         Context.Set<Flight>().AnyAsync(flight => flight.FlightRouteId == routeId && flight.ActiveDroneId != null, cancellationToken);
+    public Task<bool> HasAnyFlightForDroneAsync(int droneId, CancellationToken cancellationToken = default) =>
+        Context.Set<Flight>().AnyAsync(flight => flight.DroneId == droneId, cancellationToken);
+    public Task<bool> HasAnyFlightForRouteAsync(int routeId, CancellationToken cancellationToken = default) =>
+        Context.Set<Flight>().AnyAsync(flight => flight.FlightRouteId == routeId, cancellationToken);
 }

@@ -5,6 +5,25 @@ namespace GreenTech.SkyCrop.Platform.Diagnoses.Interfaces.Rest.Resources;
 
 public sealed class GenerateDiagnosisResource
 {
+    // PlotId, FlightId and ImageIds go together: send all three or none of them.
+    [Range(1, int.MaxValue,
+        ErrorMessageResourceType = typeof(DiagnosesMessages),
+        ErrorMessageResourceName = nameof(DiagnosesMessages.RangeField))]
+    public int? PlotId { get; init; }
+
+    [Range(1, int.MaxValue,
+        ErrorMessageResourceType = typeof(DiagnosesMessages),
+        ErrorMessageResourceName = nameof(DiagnosesMessages.RangeField))]
+    public int? FlightId { get; init; }
+
+    [MinLength(1,
+        ErrorMessageResourceType = typeof(DiagnosesMessages),
+        ErrorMessageResourceName = nameof(DiagnosesMessages.MinimumItems))]
+    [MaxLength(100,
+        ErrorMessageResourceType = typeof(DiagnosesMessages),
+        ErrorMessageResourceName = nameof(DiagnosesMessages.MaximumItems))]
+    public int[]? ImageIds { get; init; }
+
     [Required(
         ErrorMessageResourceType = typeof(DiagnosesMessages),
         ErrorMessageResourceName = nameof(DiagnosesMessages.RequiredField))]

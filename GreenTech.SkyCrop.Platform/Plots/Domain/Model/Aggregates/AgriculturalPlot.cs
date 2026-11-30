@@ -10,6 +10,8 @@ public sealed class AgriculturalPlot : AggregateRoot, IAuditableEntity
     public const int TextLength = 120;
     public const int LocationLength = 255;
     public const int ImageUrlLength = 2048;
+    public const string StatusActive = "ACTIVE";
+    public const string StatusInactive = "INACTIVE";
 
     private AgriculturalPlot() { }
 
@@ -38,12 +40,18 @@ public sealed class AgriculturalPlot : AggregateRoot, IAuditableEntity
              string.IsNullOrEmpty(uri.Host))))
             throw new ArgumentException("The image URL must be an absolute HTTP or HTTPS URL.",
                 nameof(command.ImageUrl));
+        
+        if (command.SowingDate == default)
+            throw new ArgumentException("A sowing date is required.", nameof(command.SowingDate));
+        
+        ValidateArea(command.AreaHectares);
+        ValidateCoordinates(command.Latitude, command.Longitude);
 
         SowingDate = command.SowingDate;
         AreaHectares = command.AreaHectares;
         Latitude = command.Latitude;
         Longitude = command.Longitude;
-        ImageUrl = imageUrl;
+        ImageUrl = NormalizeImageUrl(command.ImageUrl);
 
         AddDomainEvent(() => new PlotRegisteredEvent(Id));
     }
@@ -59,7 +67,7 @@ public sealed class AgriculturalPlot : AggregateRoot, IAuditableEntity
     public double? Latitude { get; private set; }
     public double? Longitude { get; private set; }
     public string ImageUrl { get; private set; } = string.Empty;
-    public string Status { get; private set; } = "ACTIVE";
+    public string Status { get; private set; } = StatusActive;
     public DateTimeOffset? CreatedAt { get; set; }
     public DateTimeOffset? UpdatedAt { get; set; }
 
@@ -76,5 +84,74 @@ public sealed class AgriculturalPlot : AggregateRoot, IAuditableEntity
     {
         if (coordinate is double value && (!double.IsFinite(value) || Math.Abs(value) > limit))
             throw new ArgumentException($"Use a coordinate between {-limit} and {limit}.", field);
+    }
+    public void Update(UpdatePlotCommand command)
+    {
+        var name = command.Name is null ? Name : RequiredText(command.Name, nameof(command.Name), TextLength);
+        var person = command.PersonInCharge is null
+            ? PersonInCharge
+            : RequiredText(command.PersonInCharge, nameof(command.PersonInCharge), TextLength);
+        var cropType = command.CropType is null
+            ? CropType
+            : RequiredText(command.CropType, nameof(command.CropType), TextLength);
+        var soilType = command.SoilType is null
+            ? SoilType
+            : RequiredText(command.SoilType, nameof(command.SoilType), TextLength);
+        var location = command.Location is null
+            ? Location
+            : RequiredText(command.Location, nameof(command.Location), LocationLength);
+
+        if (command.SowingDate is { } sowing && sowing == default)
+            throw new ArgumentException("A sowing date is required.", nameof(command.SowingDate));
+        if (command.AreaHectares is { } area) ValidateArea(area);
+
+        var latitude = command.Latitude ?? Latitude;
+        var longitude = command.Longitude ?? Longitude;
+        ValidateCoordinates(latitude, longitude);
+
+        var imageUrl = command.ImageUrl is null ? ImageUrl : NormalizeImageUrl(command.ImageUrl);
+
+        var status = command.Status is null ? Status : command.Status.Trim().ToUpperInvariant();
+        if (status != StatusActive && status != StatusInactive)
+            throw new ArgumentException($"Status must be {StatusActive} or {StatusInactive}.", nameof(command.Status));
+
+        // Everything validated: assign only now so the aggregate is never left half-updated.
+        Name = name;
+        PersonInCharge = person;
+        CropType = cropType;
+        SoilType = soilType;
+        Location = location;
+        SowingDate = command.SowingDate ?? SowingDate;
+        AreaHectares = command.AreaHectares ?? AreaHectares;
+        Latitude = latitude;
+        Longitude = longitude;
+        ImageUrl = imageUrl;
+        Status = status;
+    }
+
+    private static void ValidateArea(decimal area)
+    {
+        if (area <= 0 || area > 999999999999.999999m || decimal.Round(area, 6) != area)
+            throw new ArgumentException("Area must be positive, fit in decimal(18,6), and have at most six decimal places.",
+                nameof(area));
+    }
+
+    private static void ValidateCoordinates(double? latitude, double? longitude)
+    {
+        if ((latitude is null) != (longitude is null))
+            throw new ArgumentException("Latitude and longitude must be supplied together.", nameof(latitude));
+        ValidateCoordinate(latitude, 90, nameof(latitude));
+        ValidateCoordinate(longitude, 180, nameof(longitude));
+    }
+
+    private static string NormalizeImageUrl(string? value)
+    {
+        var imageUrl = value?.Trim() ?? string.Empty;
+        if (imageUrl.Length > ImageUrlLength || (imageUrl.Length > 0 &&
+            (!Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) ||
+             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+             string.IsNullOrEmpty(uri.Host))))
+            throw new ArgumentException("The image URL must be an absolute HTTP or HTTPS URL.", nameof(value));
+        return imageUrl;
     }
 }

@@ -12,4 +12,5 @@ public record CreateCropCommand(
     string ImageUrl,
     string GrowthStage,
     decimal IdealHumidityMin,
-    decimal IdealHumidityMax);
+    decimal IdealHumidityMax,
+    int? PlotId = null);

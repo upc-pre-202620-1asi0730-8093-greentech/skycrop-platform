@@ -7,4 +7,6 @@ public interface IFlightRepository : IBaseRepository<Flight>
 {
     Task<bool> HasActiveFlightForDroneAsync(int droneId, CancellationToken cancellationToken = default);
     Task<bool> HasActiveFlightForRouteAsync(int routeId, CancellationToken cancellationToken = default);
+    Task<bool> HasAnyFlightForDroneAsync(int droneId, CancellationToken cancellationToken = default);
+    Task<bool> HasAnyFlightForRouteAsync(int routeId, CancellationToken cancellationToken = default);
 }

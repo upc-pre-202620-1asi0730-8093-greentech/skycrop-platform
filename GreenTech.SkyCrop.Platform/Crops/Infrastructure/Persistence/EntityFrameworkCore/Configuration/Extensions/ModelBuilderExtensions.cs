@@ -33,6 +33,10 @@ public static class ModelBuilderExtensions
             crop.Property(entity => entity.GrowthStage).HasMaxLength(Domain.Model.Aggregates.Crop.TextLength);
             crop.Property(entity => entity.IdealHumidityMin).HasPrecision(5, Domain.Model.Aggregates.Crop.DecimalMax);
             crop.Property(entity => entity.IdealHumidityMax).HasPrecision(5, Domain.Model.Aggregates.Crop.DecimalMax);
+
+            // Logical reference to Plots: no foreign key across bounded contexts, only an index for the filter.
+            crop.Property(entity => entity.PlotId);
+            crop.HasIndex(entity => entity.PlotId);
         });
     }
 }

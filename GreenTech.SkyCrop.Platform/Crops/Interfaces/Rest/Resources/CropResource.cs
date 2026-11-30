@@ -8,5 +8,7 @@ public record CropResource(
     decimal PlantedAreaHectares,
     string SowingMethod,
     string GrowthStage,
-    string Notes
-    );
+    string Notes,
+    string Status,
+    int? PlotId
+);

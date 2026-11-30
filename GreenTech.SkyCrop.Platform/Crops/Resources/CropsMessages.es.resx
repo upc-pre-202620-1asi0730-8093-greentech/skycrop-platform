@@ -20,4 +20,7 @@
     <data name="InvalidCropData" xml:space="preserve">
         <value>Los datos de cultivo ingresados no son validos.</value>
     </data>
+    <data name="InvalidCropOperation" xml:space="preserve">
+        <value>Un error inesperado sucedio al ejecutar la operación.</value>
+    </data>
 </root>

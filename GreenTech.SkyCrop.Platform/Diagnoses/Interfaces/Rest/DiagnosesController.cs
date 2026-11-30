@@ -123,7 +123,10 @@ public sealed class DiagnosesController(
     [HttpPost]
     [EndpointSummary("Generate a simulated diagnosis")]
     [EndpointDescription(
-        "Only scenario is required. No plot, flight or images are needed. " +
+        "Only scenario is required for a standalone simulation. " +
+        "Optionally send plotId, flightId and imageIds together (all three) to " +
+        "link the diagnosis to a completed flight and its registered images; " +
+        "these references are verified before the analysis. " +
         "Supported scenarios: HEALTHY, WATER_STRESS and PEST. " +
         "A 201 response confirms registration; inspect status to determine " +
         "whether analysis completed or failed. No real images are analyzed.")]
@@ -136,7 +139,10 @@ public sealed class DiagnosesController(
         CancellationToken cancellationToken)
     {
         var command = new GenerateDiagnosisCommand(
-            resource.Scenario!);
+            resource.Scenario!,
+            resource.PlotId,
+            resource.FlightId,
+            resource.ImageIds);
 
         var result = await commands.Handle(command, cancellationToken);
 
@@ -146,6 +152,65 @@ public sealed class DiagnosesController(
                 new { id = diagnosis.Id },
                 DiagnosisResourceFromEntityAssembler.ToResourceFromEntity(
                     diagnosis)),
+            error => DiagnosesActionResultAssembler.ToProblem(error));
+    }
+
+    /// <summary>
+    /// Replaces the observations of a completed diagnosis.
+    /// </summary>
+    [HttpPatch("{id:int}")]
+    [HttpPut("{id:int}")]
+    [EndpointSummary("Update diagnosis observations")]
+    [EndpointDescription(
+        "Replaces the observations of a COMPLETED diagnosis. The analysis results " +
+        "(scenario, NDVI, anomalies) cannot be modified. Other statuses return 409.")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(DiagnosisResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateObservations(
+        [Range(1, int.MaxValue,
+            ErrorMessageResourceType = typeof(DiagnosesMessages),
+            ErrorMessageResourceName = nameof(DiagnosesMessages.RangeField))]
+        int id,
+        [FromBody] UpdateDiagnosisResource resource,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateDiagnosisCommand(id, resource.Observations!);
+
+        var result = await commands.Handle(command, cancellationToken);
+
+        return result.Match<IActionResult>(
+            diagnosis => Ok(
+                DiagnosisResourceFromEntityAssembler.ToResourceFromEntity(
+                    diagnosis)),
+            error => DiagnosesActionResultAssembler.ToProblem(error));
+    }
+
+    /// <summary>
+    /// Deletes a diagnosis and its anomalies.
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    [EndpointSummary("Delete diagnosis")]
+    [EndpointDescription(
+        "Deletes a diagnosis together with its anomalies. " +
+        "A diagnosis that is still being processed returns 409.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(
+        [Range(1, int.MaxValue,
+            ErrorMessageResourceType = typeof(DiagnosesMessages),
+            ErrorMessageResourceName = nameof(DiagnosesMessages.RangeField))]
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var result = await commands.Handle(
+            new DeleteDiagnosisCommand(id),
+            cancellationToken);
+
+        return result.Match<IActionResult>(
+            _ => NoContent(),
             error => DiagnosesActionResultAssembler.ToProblem(error));
     }
 }

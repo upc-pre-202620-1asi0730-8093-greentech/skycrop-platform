@@ -239,4 +239,35 @@ public sealed class Diagnosis : AggregateRoot, IAuditableEntity
             FlightId,
             text));
     }
+
+    /// <summary>
+    /// Replaces the observations of a completed diagnosis. The analysis results
+    /// (scenario, NDVI and anomalies) are immutable, and Source keeps the provenance.
+    /// </summary>
+    public void UpdateObservations(string observations)
+    {
+        if (Status != EDiagnosisStatus.COMPLETED)
+            throw new InvalidOperationException(
+                "Only completed diagnoses can be annotated.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(observations);
+        var text = observations.Trim();
+
+        if (text.Length > 2000)
+            throw new ArgumentException(
+                "Observations must not exceed 2000 characters.",
+                nameof(observations));
+
+        Observations = text;
+    }
+
+    /// <summary>
+    /// A diagnosis that is still being analyzed cannot be removed.
+    /// </summary>
+    public void EnsureCanBeDeleted()
+    {
+        if (Status is EDiagnosisStatus.PENDING or EDiagnosisStatus.PROCESSING)
+            throw new InvalidOperationException(
+                "A diagnosis that is being processed cannot be deleted.");
+    }
 }

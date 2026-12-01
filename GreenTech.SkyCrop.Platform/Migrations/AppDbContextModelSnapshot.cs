@@ -83,6 +83,10 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                         .HasColumnType("date")
                         .HasColumnName("planting_date");
 
+                    b.Property<int?>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plot_id");
+
                     b.Property<string>("SoilType")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -111,6 +115,9 @@ namespace GreenTech.SkyCrop.Platform.Migrations
 
                     b.HasKey("Id")
                         .HasName("p_k_crops");
+
+                    b.HasIndex("PlotId")
+                        .HasDatabaseName("i_x_crops_plot_id");
 
                     b.ToTable("crops", (string)null);
                 });

@@ -1,6 +1,6 @@
 ﻿services:
   api:
-    image: skycrop-platform-wa:1.0.0
+    image: skycrop-platform-wa:2.0.0
     build:
       context: .
       dockerfile: Dockerfile
@@ -14,3 +14,5 @@
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - DATABASE_SCHEMA=${DATABASE_SCHEMA}
       - JWT_SECRET=${JWT_SECRET}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}

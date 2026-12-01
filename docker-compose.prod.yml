@@ -13,4 +13,4 @@
       - DATABASE_USER=${DATABASE_USER}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - DATABASE_SCHEMA=${DATABASE_SCHEMA}
-      - TokenSettings__Secret=${TokenSettings__Secret}
+      - JWT_SECRET=${JWT_SECRET}

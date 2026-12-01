@@ -21,6 +21,7 @@ using GreenTech.SkyCrop.Platform.Reports.Application.QueryServices;
 using GreenTech.SkyCrop.Platform.Reports.Domain.Repositories;
 using GreenTech.SkyCrop.Platform.Reports.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using GreenTech.SkyCrop.Platform.Diagnoses.Infrastructure.Configuration;
+using GreenTech.SkyCrop.Platform.Subscriptions.Infrastructure.Configuration;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -105,6 +106,9 @@ builder.Services.AddCropsContext();
 
 // IAM Bounded Context
 builder.Services.AddIamContext(builder.Configuration);
+
+// Subscriptions Bounded Context
+builder.Services.AddSubscriptionsContext(builder.Configuration);
 
 // Mediator Configuration
 builder.Services.AddScoped(typeof(ICommandPipelineBehavior<>), typeof(LoggingCommandBehavior<>));

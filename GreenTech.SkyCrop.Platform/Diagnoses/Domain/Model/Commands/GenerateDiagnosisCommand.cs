@@ -1,11 +1,10 @@
-﻿namespace GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Commands;
+namespace GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Commands;
 
-/// <summary>
-/// Requests simulated analysis of images belonging to a plot's flight.
-/// Results and lifecycle fields are calculated by the backend.
-/// </summary>
+// Scenario only: standalone simulation without external references.
+// With PlotId, FlightId and ImageIds (all three) the references are verified
+// through IMonitoringDataSource before the simulated analysis runs.
 public sealed record GenerateDiagnosisCommand(
-    int PlotId,
-    int FlightId,
-    IReadOnlyList<int> ImageIds,
-    string Scenario);
+    string Scenario,
+    int? PlotId = null,
+    int? FlightId = null,
+    IReadOnlyList<int>? ImageIds = null);

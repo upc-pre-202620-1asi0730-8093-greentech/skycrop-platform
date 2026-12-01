@@ -15,7 +15,7 @@ namespace GreenTech.SkyCrop.Platform.Crops.Interfaces.Rest;
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
-[Tags("Available Crop Endpoints.")]
+[Tags("Crops")]
 public class CropsController(
     ICropCommandService  cropCommandService,
     ICropQueryService cropQueryService,
@@ -23,12 +23,11 @@ public class CropsController(
     ProblemDetailsFactory problemDetailsFactory
     ) : ControllerBase
 {
-    [HttpGet("{CropId:int}")]
+    [HttpGet("{cropId:int}")]
     [EndpointSummary("Get Crop by Id")]
     [EndpointDescription("Get a crop by its unique identifier.")]
     [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-
     public async Task<IActionResult> GetCropById(int cropId,
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
         CancellationToken cancellationToken)
@@ -47,18 +46,18 @@ public class CropsController(
 
     [HttpPost]
     [EndpointSummary("Create Crop")]
-    [EndpointDescription("Create a new crop.")]
+    [EndpointDescription("Create a new crop, optionally assigned to a plot.")]
     [ProducesResponseType(typeof(CropResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CreateCrop(CreateCropResource resource,
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage, 
         CancellationToken cancellationToken)
     {
-        var createCropCommand = CreateCropCommandFromResourceAssembler.ToCommandFromResource(resource);
+        var createCropCommand = CropCommandFromResourceAssembler.ToCommandFromResource(resource);
         var result = await cropCommandService.Handle(createCropCommand, cancellationToken);
 
-        return CropActionResultAssembler.ToActionResultFromCreateCropResult(
+        return CropActionResultAssembler.ToActionResultFromCropResult(
             this,
             result,
             errorLocalizer,
@@ -70,15 +69,81 @@ public class CropsController(
 
     [HttpGet]
     [EndpointSummary("Get all Crops")]
-    [EndpointDescription("Get all crops.")]
+    [EndpointDescription("Get all crops, optionally filtered by plot (?plotId=).")]
     [ProducesResponseType(typeof(IEnumerable<CropResource>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetAllCrops(
         [FromHeader(Name = "Accept-Language")] string? acceptLanguage,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromQuery] int? plotId = null)
     {
-        var getAllCropsQuery = new GetAllCropsQuery();
+        if (plotId is <= 0)
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Crops.InvalidPlotId",
+                detail: "plotId must be a positive integer.");
+
+        var getAllCropsQuery = new GetAllCropsQuery(plotId);
         var crops = await cropQueryService.Handle(getAllCropsQuery, cancellationToken);
         var cropsResources = crops.Select(CropResourceFromEntityAssembler.ToResourceFromEntity);
         return Ok(cropsResources);
+    }
+
+    [HttpPut("{cropId:int}")]
+    [EndpointSummary("Update Crop")]
+    [EndpointDescription("Update an existing crop. Supplying plotId assigns it to another plot.")]
+    [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCrop(int cropId, UpdateCropResource resource,
+        [FromHeader(Name = "Accept-Language")] string? acceptLanguage, CancellationToken cancellationToken)
+    {
+        var updateCropCommand = CropCommandFromResourceAssembler.ToCommandFromResource(cropId, resource);
+        var result = await cropCommandService.Handle(updateCropCommand, cancellationToken);
+
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            updatedCrop => Ok(CropResourceFromEntityAssembler.ToResourceFromEntity(updatedCrop)));
+    }
+
+    [HttpPatch("{cropId:int}")]
+    [EndpointSummary("Change Crop stage or status")]
+    [EndpointDescription("Change the growth stage and/or the status (Active, In_Progress, Completed). The status can only advance.")]
+    [ProducesResponseType(typeof(CropResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeCropProgress(int cropId, ChangeCropProgressResource resource,
+        CancellationToken cancellationToken)
+    {
+        var command = CropCommandFromResourceAssembler.ToCommandFromResource(cropId, resource);
+        var result = await cropCommandService.Handle(command, cancellationToken);
+
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            changedCrop => Ok(CropResourceFromEntityAssembler.ToResourceFromEntity(changedCrop)));
+    }
+
+    [HttpDelete("{cropId:int}")]
+    [EndpointSummary("Delete Crop")]
+    [EndpointDescription("Delete a crop.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteCrop(int cropId, CancellationToken cancellationToken)
+    {
+        var deleteCropCommand = new DeleteCropCommand(cropId);
+        var result = await cropCommandService.Handle(deleteCropCommand, cancellationToken);
+        return CropActionResultAssembler.ToActionResultFromCropResult(
+            this,
+            result,
+            errorLocalizer,
+            problemDetailsFactory,
+            _ => NoContent());
     }
 }

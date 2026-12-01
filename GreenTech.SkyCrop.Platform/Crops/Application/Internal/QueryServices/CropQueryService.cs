@@ -14,6 +14,9 @@ public class CropQueryService(ICropRepository cropRepository) : ICropQueryServic
 
     public async Task<IEnumerable<Crop?>> Handle(GetAllCropsQuery query, CancellationToken cancellationToken)
     {
+        if (query.PlotId is { } plotId)
+            return await cropRepository.ListByPlotIdAsNoTrackingAsync(plotId, cancellationToken);
+
         return await cropRepository.ListAsNoTrackingAsync(cancellationToken);
     }
 }

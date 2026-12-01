@@ -1,4 +1,5 @@
-﻿using GreenTech.SkyCrop.Platform.Crops.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
+using GreenTech.SkyCrop.Platform.Crops.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
+using GreenTech.SkyCrop.Platform.IAM.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using GreenTech.SkyCrop.Platform.Reports.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using GreenTech.SkyCrop.Platform.Plots.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using GreenTech.SkyCrop.Platform.Drones.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
@@ -34,6 +35,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
         builder.ApplyDronesConfiguration();
         builder.ApplyPlotsConfiguration();
         builder.ApplyDiagnosesConfiguration();
+        builder.ApplyIamConfiguration();
         builder.UseSnakeCaseNamingConvention();
     }
 }

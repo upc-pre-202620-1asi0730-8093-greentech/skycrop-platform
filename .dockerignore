@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+.idea/
+.vs/
+*.user
+tests/
+docs/
+scripts/
+*.md
+Dockerfile
+docker-compose*.yml
+.env
+.env.*

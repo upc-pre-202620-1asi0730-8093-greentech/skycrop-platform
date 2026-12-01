@@ -83,6 +83,10 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                         .HasColumnType("date")
                         .HasColumnName("planting_date");
 
+                    b.Property<int?>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plot_id");
+
                     b.Property<string>("SoilType")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -112,6 +116,9 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                     b.HasKey("Id")
                         .HasName("p_k_crops");
 
+                    b.HasIndex("PlotId")
+                        .HasDatabaseName("i_x_crops_plot_id");
+
                     b.ToTable("crops", (string)null);
                 });
 
@@ -135,7 +142,7 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                         .HasColumnType("varchar(1000)")
                         .HasColumnName("failure_reason");
 
-                    b.Property<int>("FlightId")
+                    b.Property<int?>("FlightId")
                         .HasColumnType("int")
                         .HasColumnName("flight_id");
 
@@ -153,7 +160,7 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                         .HasColumnType("varchar(2000)")
                         .HasColumnName("observations");
 
-                    b.Property<int>("PlotId")
+                    b.Property<int?>("PlotId")
                         .HasColumnType("int")
                         .HasColumnName("plot_id");
 
@@ -190,9 +197,6 @@ namespace GreenTech.SkyCrop.Platform.Migrations
 
                     b.HasKey("Id")
                         .HasName("p_k_diagnoses");
-
-                    b.HasIndex("FlightId")
-                        .HasDatabaseName("i_x_diagnoses_flight_id");
 
                     b.HasIndex("PlotId", "MonitoredAt", "Id")
                         .HasDatabaseName("i_x_diagnoses_plot_id_monitored_at_id");
@@ -408,6 +412,49 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                     b.ToTable("aerial_images", (string)null);
                 });
 
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.IAM.Domain.Model.Aggregates.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_users");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_users_email");
+
+                    b.ToTable("users", (string)null);
+                });
+
             modelBuilder.Entity("GreenTech.SkyCrop.Platform.Plots.Domain.Model.Aggregates.AgriculturalPlot", b =>
                 {
                     b.Property<int>("Id")
@@ -549,20 +596,6 @@ namespace GreenTech.SkyCrop.Platform.Migrations
 
             modelBuilder.Entity("GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Aggregates.Diagnosis", b =>
                 {
-                    b.HasOne("GreenTech.SkyCrop.Platform.Drones.Domain.Model.Aggregates.Flight", null)
-                        .WithMany()
-                        .HasForeignKey("FlightId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("f_k_diagnoses_flights_flight_id");
-
-                    b.HasOne("GreenTech.SkyCrop.Platform.Plots.Domain.Model.Aggregates.AgriculturalPlot", null)
-                        .WithMany()
-                        .HasForeignKey("PlotId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("f_k_diagnoses_agricultural_plots_plot_id");
-
                     b.OwnsMany("GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Entities.Anomaly", "Anomalies", b1 =>
                         {
                             b1.Property<int>("Id")

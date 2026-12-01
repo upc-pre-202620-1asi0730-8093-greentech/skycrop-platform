@@ -13,6 +13,7 @@ using GreenTech.SkyCrop.Platform.Shared.Infrastructure.Pipeline.Middleware.Compo
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
 using GreenTech.SkyCrop.Platform.Crops.Infrastructure.Configuration;
+using GreenTech.SkyCrop.Platform.IAM.Infrastructure.Configuration;
 using GreenTech.SkyCrop.Platform.Reports.Application.CommandServices;
 using GreenTech.SkyCrop.Platform.Reports.Application.Internal.CommandServices;
 using GreenTech.SkyCrop.Platform.Reports.Application.Internal.QueryServices;
@@ -20,6 +21,7 @@ using GreenTech.SkyCrop.Platform.Reports.Application.QueryServices;
 using GreenTech.SkyCrop.Platform.Reports.Domain.Repositories;
 using GreenTech.SkyCrop.Platform.Reports.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using GreenTech.SkyCrop.Platform.Diagnoses.Infrastructure.Configuration;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Scalar.AspNetCore;
@@ -97,12 +99,12 @@ builder.Services.AddPlotsContext();
 
 // Diagnoses Bounded Context
 builder.Services.AddDiagnosesContext();
-builder.Services.AddDiagnosesLocalDemo(
-    builder.Configuration,
-    builder.Environment);
 
 // Crops Bounded Context
 builder.Services.AddCropsContext();
+
+// IAM Bounded Context
+builder.Services.AddIamContext(builder.Configuration);
 
 // Mediator Configuration
 builder.Services.AddScoped(typeof(ICommandPipelineBehavior<>), typeof(LoggingCommandBehavior<>));
@@ -122,30 +124,36 @@ using (var scope = app.Services.CreateScope())
     context.Database.Migrate();
 }
 
+
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
 
 var supportedCultures = new[] { "en-US", "en", "es-419", "es" };
 var localizationOptions = new RequestLocalizationOptions()
-    .SetDefaultCulture(supportedCultures[0])
+    .SetDefaultCulture("en")
     .AddSupportedCultures(supportedCultures)
     .AddSupportedUICultures(supportedCultures);
 
 app.UseRequestLocalization(localizationOptions);
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+app.MapOpenApi();
+app.MapScalarApiReference();
 
-    app.MapGet("/", () => Results.Redirect("/scalar"))
-        .ExcludeFromDescription();
-}
+app.MapGet("/", () => Results.Redirect("/scalar"))
+    .ExcludeFromDescription();
 
 // Apply CORS Policy
 app.UseCors("AllowAllPolicy");
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

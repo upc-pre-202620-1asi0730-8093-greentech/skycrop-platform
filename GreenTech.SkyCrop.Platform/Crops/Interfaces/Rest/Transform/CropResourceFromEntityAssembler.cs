@@ -16,7 +16,9 @@ public static class CropResourceFromEntityAssembler
             entity.PlantedAreaHectares,
             entity.SowingMethod,
             entity.GrowthStage,
-            entity.Notes
-            );
+            entity.Notes,
+            entity.Status.ToString(),
+            entity.PlotId
+        );
     }
 }

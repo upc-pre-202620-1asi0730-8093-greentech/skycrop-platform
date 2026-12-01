@@ -7,4 +7,6 @@ namespace GreenTech.SkyCrop.Platform.Plots.Application.CommandServices;
 public interface IAgriculturalPlotCommandService
 {
     Task<Result<AgriculturalPlot>> Handle(RegisterPlotCommand command, CancellationToken cancellationToken);
+    Task<Result<AgriculturalPlot>> Handle(UpdatePlotCommand command, CancellationToken cancellationToken);
+    Task<Result<AgriculturalPlot>> Handle(DeletePlotCommand command, CancellationToken cancellationToken);
 }

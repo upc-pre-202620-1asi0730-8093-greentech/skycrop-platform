@@ -20,4 +20,7 @@
     <data name="InvalidCropData" xml:space="preserve">
         <value>The crop data provided is invalid.</value>
     </data>
+    <data name="InvalidCropOperation" xml:space="preserve">
+        <value>An unexpected error occurred while creating the crop.</value>
+    </data>
 </root>

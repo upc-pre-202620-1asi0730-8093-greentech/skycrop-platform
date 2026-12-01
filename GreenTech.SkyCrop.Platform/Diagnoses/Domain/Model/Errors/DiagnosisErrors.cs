@@ -7,6 +7,9 @@ public static class DiagnosisErrors
     public static Error InvalidRequest(string message) =>
         Error.Validation("Diagnoses.InvalidRequest", message);
 
+    public static Error InvalidState(string message) =>
+        Error.Conflict("Diagnoses.InvalidState", message);
+
     public static readonly Error InvalidPlotId = Error.Validation(
         "Diagnoses.InvalidPlotId",
         "A positive plot identifier is required.");

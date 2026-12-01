@@ -594,6 +594,196 @@ namespace GreenTech.SkyCrop.Platform.Migrations
                     b.ToTable("reports", (string)null);
                 });
 
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("ExternalCaptureId")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("external_capture_id");
+
+                    b.Property<string>("ExternalOrderId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)")
+                        .HasColumnName("external_order_id");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int")
+                        .HasColumnName("plan_id");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("SubscriptionId")
+                        .HasColumnType("int")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_payments");
+
+                    b.HasIndex("ExternalOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_payments_external_order_id");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("i_x_payments_plan_id");
+
+                    b.HasIndex("SubscriptionId")
+                        .HasDatabaseName("i_x_payments_subscription_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("i_x_payments_user_id");
+
+                    b.ToTable("payments", (string)null);
+                });
+
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int")
+                        .HasColumnName("plan_id");
+
+                    b.Property<string>("PlanName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("plan_name");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_subscriptions");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("i_x_subscriptions_plan_id");
+
+                    b.HasIndex("UserId", "Status")
+                        .HasDatabaseName("i_x_subscriptions_user_id_status");
+
+                    b.ToTable("subscriptions", (string)null);
+                });
+
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.SubscriptionPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("Features")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("features");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("price");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_subscription_plans");
+
+                    b.ToTable("subscription_plans", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Currency = "USD",
+                            Features = "[\"Up to 5 plots\",\"Basic NDVI reports\",\"Email alerts\"]",
+                            Name = "Starter",
+                            Price = 19.00m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Currency = "USD",
+                            Features = "[\"Up to 25 plots\",\"Drone route planning\",\"Seasonal analytics \\u0026 PDF export\"]",
+                            Name = "Pro",
+                            Price = 49.00m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Currency = "USD",
+                            Features = "[\"Unlimited plots\",\"Priority diagnostics\",\"Team collaboration \\u0026 API access\"]",
+                            Name = "Enterprise",
+                            Price = 99.00m
+                        });
+                });
+
             modelBuilder.Entity("GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Aggregates.Diagnosis", b =>
                 {
                     b.OwnsMany("GreenTech.SkyCrop.Platform.Diagnoses.Domain.Model.Entities.Anomaly", "Anomalies", b1 =>
@@ -840,6 +1030,33 @@ namespace GreenTech.SkyCrop.Platform.Migrations
 
                     b.Navigation("ReportMetrics")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.Payment", b =>
+                {
+                    b.HasOne("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.SubscriptionPlan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payments_subscription_plans_plan_id");
+
+                    b.HasOne("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.Subscription", null)
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payments_subscriptions_subscription_id");
+                });
+
+            modelBuilder.Entity("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.HasOne("GreenTech.SkyCrop.Platform.Subscriptions.Domain.Model.Aggregates.SubscriptionPlan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_subscriptions_subscription_plans_plan_id");
                 });
 #pragma warning restore 612, 618
         }

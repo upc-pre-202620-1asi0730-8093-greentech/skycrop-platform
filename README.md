@@ -12,6 +12,7 @@ Developed by GreenTech using ASP.NET Core, Entity Framework Core and MySQL.
 - MySQL
 - Cortex.Mediator
 - OpenAPI and Scalar
+- Docker
 - GitHub and GitFlow
 
 ## Bounded contexts
@@ -19,11 +20,11 @@ Developed by GreenTech using ASP.NET Core, Entity Framework Core and MySQL.
 | Context | Responsibility |
 | --- | --- |
 | IAM | User registration, JWT authentication and user queries. |
-| Plots | Agricultural plot registration and queries. |
-| Crops | Crop registration and queries. |
-| Drones | Drone registration, flight routes, flights and aerial image queries. |
-| Diagnoses | Diagnosis generation, history, results and map queries. |
-| Reports | Report creation and queries. |
+| Plots | Agricultural plot registration, management and queries. |
+| Crops | Crop registration, lifecycle tracking and queries. |
+| Drones | Drone fleet management, flight routes, flights and aerial image queries. |
+| Diagnoses | Diagnosis generation, history, management, results and map queries. |
+| Reports | Agronomic report creation, management and queries. |
 | Shared | Persistence, error handling, localization and shared infrastructure. |
 
 Diagnosis image analysis currently uses a simulated implementation.
@@ -33,7 +34,7 @@ Diagnosis image analysis currently uses a simulated implementation.
 Each bounded context organizes its responsibilities into the following layers:
 
 - **Domain:** aggregates, entities, value objects, commands, queries, events and repository contracts.
-- **Application:** command services, query services and integration contracts.
+- **Application:** command services, query services, event handlers and integration contracts.
 - **Infrastructure:** persistence, repository implementations, external adapters and dependency injection.
 - **Interfaces:** REST controllers, resources and resource assemblers.
 
@@ -56,6 +57,8 @@ skycrop-platform/
 │   └── Program.cs
 ├── docs/
 ├── tests/
+├── CHANGELOG.md
+├── Dockerfile
 └── skycrop-platform.sln
 ```
 
@@ -64,6 +67,7 @@ skycrop-platform/
 - .NET 10 SDK
 - A running MySQL server
 - Git
+- Docker (optional, for containerized execution)
 
 The application requires a valid database connection before startup.
 
@@ -72,9 +76,8 @@ The application requires a valid database connection before startup.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/upc-pre-202620-1asi0730-8093-greentech/skycrop-platform.git
+git clone https://github.com
 cd skycrop-platform
-git switch develop
 ```
 
 ### 2. Configure the database connection
@@ -90,7 +93,7 @@ server=localhost;port=3306;user=<database-user>;password=<database-password>;dat
 **PowerShell:**
 
 ```powershell
-$env:ConnectionStrings__DefaultConnection = "server=localhost;port=3306;user=<database-user>;password=<database-password>;database=greentech-db"
+\$env:ConnectionStrings__DefaultConnection = "server=localhost;port=3306;user=<database-user>;password=<database-password>;database=greentech-db"
 ```
 
 **Bash or Zsh:**
@@ -123,6 +126,19 @@ The HTTPS development profile uses:
 The application applies pending Entity Framework Core migrations during startup.  
 The configured database account must have the permissions required to apply them.
 
+### Running with Docker
+
+You can build and run the platform as a Docker container from the repository root:
+
+```bash
+docker build -t skycrop-platform .
+docker run -d -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Production \
+  -e ConnectionStrings__DefaultConnection="server=<host>;port=3306;user=<database-user>;password=<database-password>;database=greentech-db" \
+  -e JWT_SECRET="<your-secret-key>" \
+  --name skycrop-api skycrop-platform
+```
+
 ## API documentation
 
 When running in the Development environment:
@@ -142,14 +158,14 @@ All business endpoints use the `/api/v1` prefix.
 | --- | --- | --- |
 | Authentication | `/api/v1/authentication` | Sign up and sign in (JWT Bearer). |
 | Users | `/api/v1/users` | List, retrieve and inspect current authenticated user. |
-| Plots | `/api/v1/plots` | List, retrieve and create. |
-| Crops | `/api/v1/crops` | List, retrieve and create. |
-| Drones | `/api/v1/drones` | List, retrieve and create. |
-| Flight routes | `/api/v1/flight-routes` | List, retrieve and create. |
-| Flights | `/api/v1/flights` | List, retrieve and create. |
+| Plots | `/api/v1/plots` | List, retrieve, create, update and delete. |
+| Crops | `/api/v1/crops` | List, retrieve, create, update, change progress and delete. |
+| Drones | `/api/v1/drones` | List, retrieve, create, replace, update and delete. |
+| Flight routes | `/api/v1/flight-routes` | List, retrieve, create, replace, update and delete. |
+| Flights | `/api/v1/flights` | List, retrieve, plan, replace, change status and delete. |
 | Aerial images | `/api/v1/aerial-images` | List and retrieve. |
-| Diagnoses | `/api/v1/diagnoses` | List, retrieve, generate and retrieve map information. |
-| Reports | `/api/v1/reports` | List, retrieve and create. |
+| Diagnoses | `/api/v1/diagnoses` | List, retrieve, generate, update, delete and retrieve map information. |
+| Reports | `/api/v1/reports` | List, retrieve, create, update and delete. |
 
 Flight routes and aerial images also support the compatibility paths `/api/v1/flightRoutes` and `/api/v1/aerialImages`.
 
@@ -225,7 +241,7 @@ Use Conventional Commits and keep each commit focused on a specific change. Code
 
 ## Related repositories
 
-- [Frontend application](https://github.com/upc-pre-202620-1asi0730-8093-greentech/skycrop-webapp)
-- [Landing page](https://github.com/upc-pre-202620-1asi0730-8093-greentech/skycrop-website)
-- [Project report](https://github.com/upc-pre-202620-1asi0730-8093-greentech/skycrop-report)
-- [Mock API](https://github.com/upc-pre-202620-1asi0730-8093-greentech/skycrop-mock-api)
+- [Frontend application](https://github.com)
+- [Landing page](https://github.com)
+- [Project report](https://github.com)
+- [Mock API](https://github.com)
